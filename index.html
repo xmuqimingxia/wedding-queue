@@ -36,18 +36,20 @@ body.draw-stage-open{overflow:hidden}
   // site/assets/api.js
   var configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config_default.supabaseUrl) && !!config_default.publishableKey;
   var ApiError = class extends Error {
-    constructor(message, status) {
+    constructor(message, status, code = null) {
       super(message);
       this.status = status;
+      this.code = code;
     }
   };
   async function request(path, { method = "GET", data, token, headers = {} } = {}) {
     if (!configured) throw new ApiError("\u767B\u8BB0\u670D\u52A1\u5C1A\u672A\u914D\u7F6E\uFF0C\u8BF7\u8054\u7CFB\u6D3B\u52A8\u5DE5\u4F5C\u4EBA\u5458\u3002", 503);
+    const resetting = path === "/rest/v1/rpc/reset_queue";
     let r;
     try {
       r = await fetch(config_default.supabaseUrl + path, { method, headers: { apikey: config_default.publishableKey, ...token ? { Authorization: "Bearer " + token } : config_default.publishableKey.startsWith("eyJ") ? { Authorization: "Bearer " + config_default.publishableKey } : {}, "Content-Type": "application/json", ...headers }, ...data !== void 0 ? { body: JSON.stringify(data) } : {}, signal: AbortSignal.timeout(2e4) });
     } catch {
-      throw new ApiError("\u7F51\u7EDC\u8FDE\u63A5\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5\uFF1B\u91CD\u590D\u63D0\u4EA4\u4E0D\u4F1A\u91CD\u590D\u53D6\u53F7\u3002", 0);
+      throw new ApiError(resetting ? "\u91CD\u7F6E\u8BF7\u6C42\u8FDE\u63A5\u4E2D\u65AD\uFF0C\u8BF7\u5148\u5237\u65B0\u540D\u5355\u68C0\u67E5\u7ED3\u679C\uFF0C\u907F\u514D\u91CD\u590D\u91CD\u7F6E" : "\u7F51\u7EDC\u8FDE\u63A5\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5\uFF1B\u91CD\u590D\u63D0\u4EA4\u4E0D\u4F1A\u91CD\u590D\u53D6\u53F7\u3002", 0);
     }
     const result = await r.text();
     let value;
@@ -57,8 +59,10 @@ body.draw-stage-open{overflow:hidden}
       value = null;
     }
     if (!r.ok) {
-      const msg = value?.code === "22023" ? value.message : value?.code === "P0001" ? "\u540D\u5355\u521A\u521A\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u518D\u6B21\u70B9\u51FB\u201C\u91CD\u7F6E\u540D\u5355\u201D" : r.status === 429 ? "\u5C1D\u8BD5\u6B21\u6570\u8F83\u591A\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" : r.status === 401 ? "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : r.status === 403 ? "\u6CA1\u6709\u7BA1\u7406\u6743\u9650\uFF0C\u8BF7\u8054\u7CFB\u6D3B\u52A8\u8D1F\u8D23\u4EBA" : r.status === 400 ? "\u63D0\u4EA4\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u59D3\u540D\u6216\u786E\u8BA4\u6587\u5B57" : "\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5";
-      throw new ApiError(msg, r.status);
+      const code = value?.code;
+      const reference = /^[A-Z0-9]{3,12}$/.test(code || "") ? `\uFF08${code}\uFF09` : "";
+      const msg = code === "22023" ? value.message : code === "P0001" ? "\u540D\u5355\u521A\u521A\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u518D\u6B21\u70B9\u51FB\u201C\u91CD\u7F6E\u540D\u5355\u201D" : r.status === 429 ? "\u5C1D\u8BD5\u6B21\u6570\u8F83\u591A\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" : r.status === 401 ? "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : r.status === 403 ? "\u6CA1\u6709\u7BA1\u7406\u6743\u9650\uFF0C\u8BF7\u8054\u7CFB\u6D3B\u52A8\u8D1F\u8D23\u4EBA" : resetting ? `\u91CD\u7F6E\u672A\u5B8C\u6210${reference}\uFF0C\u8BF7\u5237\u65B0\u540E\u53F0\u91CD\u8BD5\uFF1B\u82E5\u4ECD\u5931\u8D25\uFF0C\u8BF7\u5C06\u6B64\u63D0\u793A\u53D1\u7ED9\u7EF4\u62A4\u4EBA\u5458` : r.status === 400 ? "\u63D0\u4EA4\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u8F93\u5165\u5185\u5BB9" : "\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5";
+      throw new ApiError(msg, r.status, code);
     }
     return value;
   }

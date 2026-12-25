@@ -15,6 +15,7 @@ test('Database allocation, recovery and actual PostgreSQL permissions',async()=>
  await db.exec(readFileSync(new URL('../database/001_queue.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../database/002_reset.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../database/003_draw_and_reset.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../database/004_reset_filtered_delete.sql',import.meta.url),'utf8'));
  const key='10000000-0000-4000-8000-000000000001',otherKey='20000000-0000-4000-8000-000000000002';
  await db.exec('set role anon');
  await assert.rejects(db.query('select name from public.queue_tickets'),/permission denied/);
@@ -48,9 +49,9 @@ test('Database allocation, recovery and actual PostgreSQL permissions',async()=>
  await assert.rejects(db.query("update public.queue_tickets set name='改名'"),/permission denied/);
  const snapshot=async()=> (await db.query("select coalesce(jsonb_agg(jsonb_build_object('number',number,'name',name,'created_at',created_at)),'[]'::jsonb) as data from public.queue_tickets")).rows[0].data;
  const before=await snapshot();
- await assert.rejects(db.query('select public.reset_queue($1,$2)', ['确认',JSON.stringify(before)]),/请输入/);
+ await assert.rejects(db.query('select public.reset_queue($1,$2)', ['确认',JSON.stringify(before)]),/重置名单参数无效/);
  await db.query('select * from public.register_guest($1,$2)',['备份后新来宾',crypto.randomUUID()]);
- await assert.rejects(db.query('select public.reset_queue($1,$2)', ['清空并重置',JSON.stringify(before)]),/名单已发生变化/);
+ await assert.rejects(db.query('select public.reset_queue($1,$2)', ['清空并重置',JSON.stringify(before)]),/名单刚刚发生变化/);
  assert.equal((await snapshot()).length,3);
  for(const n of [0,-1,4,null])await assert.rejects(db.query('select public.draw_queue($1)',[n]),/抽取人数/);
  const original=await snapshot();
@@ -66,6 +67,8 @@ test('Database allocation, recovery and actual PostgreSQL permissions',async()=>
  const reset=(await db.query('select public.reset_queue($1,$2) as result',['清空并重置',JSON.stringify(latest)])).rows[0].result;
  assert.equal(reset.deleted_count,3);assert.equal(reset.next_number,1);
  assert.equal((await snapshot()).length,0);
+ const emptyReset=(await db.query('select public.reset_queue($1,$2) as result',['清空并重置','[]'])).rows[0].result;
+ assert.deepEqual(emptyReset,{deleted_count:0,next_number:1});
  await assert.rejects(db.query('select public.draw_queue(1)'),/抽取人数/);
  assert.equal((await db.query('select * from public.recover_ticket($1)',[key])).rows.length,0);
  const next=(await db.query('select * from public.register_guest($1,$2)',['新一轮来宾',key])).rows[0];

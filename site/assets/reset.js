@@ -10,7 +10,7 @@ export function setupReset({token,onReset,onError,isBlocked=()=>false}){
    const snapshot=await api.records(accessToken);
    const result=await api.resetQueue(snapshot,accessToken);
    await onReset(result);
-  }catch(e){onError(e.message+'。若连接中断，请刷新名单检查结果后再操作。')}
+  }catch(e){onError(e.message)}
   finally{busy=false;button.disabled=false;button.textContent='重置名单'}
  });
  return ()=>busy;
