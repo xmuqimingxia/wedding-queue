@@ -4,7 +4,41 @@
 .danger-outline{color:#a13c32;border-color:#d8aaa5}.danger{background:#a13c32}.danger:hover{background:#842e27}dialog{width:min(540px,calc(100% - 32px));max-height:90svh;overflow:auto;border:1px solid #dfe3d7;border-radius:12px;padding:28px;color:#293321}dialog::backdrop{background:#17211288}dialog p{font-size:15px;line-height:1.8}dialog label{display:block;font-size:14px;margin:18px 0 12px}.backup-check{display:flex;align-items:center;gap:10px}.backup-check input{width:20px;height:20px;flex-shrink:0}.reset-actions{display:flex;gap:12px;justify-content:flex-end;align-items:center;margin-top:24px}.reset-actions .primary{width:auto;margin:0;padding:13px 18px}.reset-notice{padding:14px 18px;background:#eaf1e1;border:1px solid #d8e2cc;border-radius:8px}#reset-status{color:#a13c32}@media print{dialog,.reset-notice{display:none!important}}
 
 .draw-panel{margin:24px 0;background:#f8faf5}.draw-panel p{margin:12px 0}.draw-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.draw-controls label{font-size:14px}.draw-controls input{width:90px;padding:12px}.draw-controls .primary{width:auto;margin:0;padding:13px 20px}.draw-error{color:#a13c32;font-size:14px}.draw-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));list-style:none;padding:0;gap:12px}.draw-results li{background:white;border:1px solid #d9e2d0;border-radius:9px;padding:16px;display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}.draw-results strong{color:#526548;font-size:27px}.draw-results span{font-size:16px}@media print{.draw-panel{display:none}}
-</style></head><body data-guest-path="./"><main class="login-card" id="login-card"><a class="brand" href="./"><span class="brand-icon">囍</span><b>相聚有号</b></a><h1>现场管理后台</h1><p class="muted">登录后查看来宾号码与姓名，<br>导出记录、获取现场取号二维码。</p><form id="login-form"><label for="email">管理邮箱</label><input id="email" type="email" autocomplete="username" required><label for="password">管理密码</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="login-button">登录后台</button></form><p class="error" id="login-error" role="alert" hidden></p><p class="muted"><a href="./">返回来宾取号页</a></p></main><main class="admin-shell" id="dashboard" hidden><header class="admin-header"><div><div class="eyebrow">相聚有号 / ADMINISTRATION</div><h1>来宾取号管理</h1><p class="muted">每一份到来，都有迹可循。</p></div><button class="plain-button" id="logout">退出登录</button></header><p class="error admin-error" id="admin-error" role="alert" hidden></p><p class="reset-notice" id="reset-notice" role="status" hidden></p><div class="admin-grid"><section class="panel"><div class="stats"><div><div class="muted">已领取号码</div><div class="stat-value"><span id="count">0</span><small> 位</small></div></div><div><div class="muted">最新号码</div><div class="stat-value" id="latest">—</div></div></div><h2>来宾登记记录 <span class="pill">每 10 秒自动更新</span></h2><div class="toolbar"><input aria-label="搜索姓名或号码" placeholder="搜索姓名或号码" id="query"><button class="plain-button" id="refresh">刷新</button><button class="plain-button" id="export" disabled>导出 CSV</button><button class="plain-button danger-outline" id="reset">重置名单</button></div><section class="panel draw-panel" aria-labelledby="draw-title"><h2 id="draw-title">随机抽签</h2><p class="muted">从全部当前名单中随机抽取，每轮结果不重复；再次抽签仍从完整名单重新抽取。</p><form id="draw-form" class="draw-controls"><label for="draw-count">抽取人数</label><input id="draw-count" type="number" inputmode="numeric" min="1" step="1" value="1" required><button id="draw-button" class="primary">开始抽签</button><button id="draw-export" type="button" class="plain-button" disabled>导出结果</button></form><p id="draw-error" class="draw-error" role="alert" hidden></p><p id="draw-meta" class="muted" aria-live="polite">结果将显示在这里</p><ol id="draw-results" class="draw-results" aria-live="polite"></ol></section><div class="table-wrap"><table><thead><tr><th>号码</th><th>来宾姓名</th><th>取号时间</th></tr></thead><tbody id="records"></tbody></table><div class="empty" id="empty">还没有来宾取号，分享右侧二维码开始登记。</div></div><div class="admin-footer" id="updated"></div></section><aside class="panel qr-panel"><div class="print-only">欢迎相聚 · 扫码取号</div><h2>来宾取号二维码</h2><p>手机扫一扫<br>填写姓名，即可领取专属号码</p><div id="qr"></div><div class="qr-actions"><button class="plain-button" id="print">打印二维码</button><button class="plain-button" id="download-qr">下载二维码</button><button class="plain-button" id="copy-link">复制取号链接</button><a class="muted" href="./" target="_blank" rel="noreferrer">打开来宾页面</a></div><p class="small-note">同一浏览器保留原号码。<br>重名来宾可分别领取号码。</p></aside></div></main><dialog id="reset-dialog" aria-labelledby="reset-title"><form id="reset-form"><h2 id="reset-title">确认清空并重新发号</h2><p>即将清空当前 <strong id="reset-count"></strong> 条登记记录。</p><p>重置会永久清空所有姓名与号码，下一位来宾从 001 开始取号。旧号码及截图将失效，请在新一轮登记开始前操作。</p><label class="backup-check"><input id="backup-saved" type="checkbox">我理解此次操作将永久清空名单</label><label for="reset-phrase">请输入“清空并重置”确认</label><input id="reset-phrase" autocomplete="off" placeholder="清空并重置"><p id="reset-status" role="alert" hidden></p><div class="reset-actions"><button id="reset-cancel" class="plain-button" type="button">取消</button><button id="reset-confirm" class="primary danger" disabled>确认清空，从 001 开始</button></div></form></dialog><script>//---------------------------------------------------------------------
+
+/* Large-screen lottery stage */
+body.draw-stage-open{overflow:hidden}
+.draw-stage{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;color:#fff5df;background:radial-gradient(ellipse at 50% 58%,#663c322e,transparent 52%),radial-gradient(ellipse at 50% 0,#382839,transparent 66%),#120e19;box-shadow:none;isolation:isolate;font-family:"Microsoft YaHei","Segoe UI",sans-serif}
+.draw-stage[open]{display:flex;flex-direction:column}.draw-stage::backdrop{background:#120e19}.draw-stage:fullscreen{width:100%;height:100%}
+.draw-stage button{color:inherit}.draw-stage button:focus-visible,.draw-stage input:focus-visible{outline:2px solid #ffdf9c;outline-offset:5px}.draw-stage button:disabled{opacity:.55}
+.stage-ambient,.stage-confetti{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.stage-ambient:before{content:"";position:absolute;inset:0;opacity:.45;background-image:radial-gradient(1px 1px at 12% 24%,#ffdfac 90%,transparent),radial-gradient(2px 2px at 83% 37%,#ffdfac 90%,transparent),radial-gradient(1px 1px at 62% 76%,#ffdfac 90%,transparent),radial-gradient(1px 1px at 31% 67%,#ffdfac 90%,transparent);background-size:310px 230px}
+.stage-ambient:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120e1977,transparent 25%,transparent 75%,#120e1977)}
+.stage-orbit{position:absolute;left:50%;top:52%;width:74vw;aspect-ratio:1;border:1px solid #d6ae6520;border-radius:50%;transform:translate(-50%,-50%) rotateX(55deg);box-shadow:0 0 65px #efab4c06,inset 0 0 50px #efab4c06}.stage-orbit-two{width:94vw;transform:translate(-50%,-50%) rotateX(65deg) rotate(-20deg)}.stage-orbit-three{width:114vw;transform:translate(-50%,-50%) rotateX(72deg) rotate(20deg)}
+.stage-beam{position:absolute;width:120vw;height:120vw;left:-10vw;top:calc(50% - 60vw);background:conic-gradient(from 0deg,transparent 0deg,#f4bd6b09 20deg,transparent 45deg,transparent 175deg,#f4bd6b09 190deg,transparent 215deg);animation:stage-rotate 26s linear infinite;will-change:transform}
+.stage-header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(20px,2.6vh,40px) 3.5vw;border-bottom:1px solid #edca8b1c;flex-shrink:0}.stage-brand{display:flex;align-items:center;gap:14px;font:500 clamp(18px,1.3vw,30px)/1.5 'SimSun',serif;letter-spacing:4px}.stage-brand>span{display:grid;place-items:center;width:46px;height:46px;border:1px solid #ddbb7770;border-radius:50%;font-size:29px;color:#efd1a0}.stage-brand small{display:block;font:10px/1.5 "Segoe UI",sans-serif;letter-spacing:3px;color:#bda887}.stage-header-actions{display:flex;gap:12px}.stage-header-actions button{background:#ffffff05;border:1px solid #d9bd842b;border-radius:30px;padding:10px 18px;font-size:clamp(12px,.9vw,18px);color:#d7c5ac}.stage-header-actions button:hover{background:#ffffff10}
+.stage-body{position:relative;min-height:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh 4vw}.stage-heading{text-align:center;z-index:1;flex-shrink:0}.draw-stage .stage-eyebrow{color:#be9f66;font-size:clamp(11px,.9vw,18px);letter-spacing:7px;margin:0 0 1.8vh}.draw-stage h2{font:500 clamp(32px,3.7vw,92px)/1.35 'Songti SC','SimSun',serif;letter-spacing:clamp(1px,.3vw,8px);margin:0;text-shadow:0 0 40px #e9ab5822}.draw-stage #stage-subtitle{color:#cebaa1;font-size:clamp(16px,1.4vw,32px);letter-spacing:3px;margin:1.6vh 0 0;max-width:82vw;overflow-wrap:anywhere}
+.stage-lottery{position:relative;flex:0 1 38vh;min-height:160px;width:min(900px,68vw);display:flex;flex-direction:column;justify-content:center;align-items:center;margin:2vh 0}.stage-halo{position:absolute;top:50%;left:50%;width:120%;height:130%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#eda74413,transparent 68%);border:1px solid #e6ba6824;box-shadow:0 0 50px #c9811910,inset 0 0 50px #e6ba6808}.stage-halo:before,.stage-halo:after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px solid #e6ba6824}.stage-halo:after{inset:-12%;border-color:#e6ba6810}
+.stage-reels{display:flex;justify-content:center;align-items:center;gap:clamp(12px,1.7vw,40px);position:relative;z-index:1}.stage-digit{display:grid;place-items:center;min-width:clamp(80px,10vw,250px);height:clamp(112px,14vw,300px);padding:0 12px;border:1px solid #f2ce8d45;border-radius:20px;background:linear-gradient(145deg,#f4d18c13,#f4d18c03 65%);box-shadow:inset 0 1px #fff3d622,0 18px 50px #0003;font:500 clamp(80px,10.5vw,260px)/1 Georgia,serif;color:#ffe6b4;text-shadow:0 0 35px #ffcc6a35;font-variant-numeric:tabular-nums}.draw-stage .stage-reel-caption{position:relative;color:#b59b75;letter-spacing:6px;font-size:clamp(12px,1vw,24px);margin:3vh 0 0}.stage-long-number .stage-digit:empty{display:none}.stage-long-number .stage-digit:not(:empty){min-width:38vw;font-size:clamp(60px,8vw,200px)}
+.stage-status{color:#bda887;font-size:clamp(14px,1.1vw,25px);letter-spacing:2px;text-align:center;margin:1vh 0 0;flex-shrink:0}.draw-stage[data-phase="spinning"] .stage-halo{animation:stage-breathe 2s ease-in-out infinite}.draw-stage[data-phase="spinning"] .stage-digit{color:#fff2d4;border-color:#ffe0a180;box-shadow:0 0 40px #e6aa4b16,inset 0 0 35px #ffdf9a10}.draw-stage[data-phase="spinning"] .stage-status:after{content:"";display:inline-block;vertical-align:middle;width:18px;height:18px;border:1px solid #d4b27b44;border-top-color:#edd1a1;border-radius:50%;margin-left:12px;animation:stage-rotate 1s linear infinite}
+.stage-results{display:none;list-style:none;margin:3vh 0 1.5vh;padding:20px;gap:clamp(16px,1.6vw,36px);width:min(100%,1800px);overflow:auto;min-height:0;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-content:safe center;scrollbar-color:#a68a58 #241d29;scrollbar-width:thin}.stage-results li{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:clamp(20px,2vh,40px) 20px;border:1px solid #eaca8559;border-radius:18px;background:radial-gradient(ellipse at top,#b888381e,transparent 80%),linear-gradient(135deg,#f2d69410,#f2d69403);box-shadow:0 12px 45px #0003,inset 0 1px #fff0c01a;animation:stage-winner .65s cubic-bezier(.16,1,.3,1) var(--reveal-delay) both}.stage-results small{color:#c4a46e;font-size:clamp(11px,.85vw,20px);letter-spacing:3px}.stage-results strong{display:block;font:500 clamp(64px,6vw,150px)/1.12 Georgia,serif;color:#ffe4ad;margin:12px 0;text-shadow:0 0 35px #f8c65c28;overflow-wrap:anywhere;max-width:100%}.stage-results span{font-size:clamp(26px,2.6vw,64px);font-weight:500;letter-spacing:4px;text-align:center;overflow-wrap:anywhere;max-width:100%;color:#fff5e1;line-height:1.4}.stage-results.stage-single{max-width:900px}.stage-single strong{font-size:clamp(100px,11vw,270px);line-height:1}.stage-single span{font-size:clamp(36px,3.8vw,92px)}.stage-many{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.stage-many li{padding:18px 14px}.stage-many strong{font-size:clamp(42px,3.4vw,80px)}.stage-many span{font-size:clamp(22px,1.8vw,44px)}
+.draw-stage[data-phase="reveal"] .stage-lottery,.draw-stage[data-phase="done"] .stage-lottery{display:none}.draw-stage[data-phase="reveal"] .stage-results,.draw-stage[data-phase="done"] .stage-results{display:grid}.draw-stage[data-phase="error"] .stage-lottery{opacity:.3}.draw-stage[data-phase="error"] #stage-subtitle{color:#ffbca4}
+.stage-footer{position:relative;z-index:1;flex-shrink:0;text-align:center;padding:2vh 20px 2.5vh;border-top:1px solid #edca8b1c;background:#120e194d}.stage-footer form{display:flex;align-items:center;justify-content:center;gap:16px}.stage-footer label,.stage-footer form>span{margin:0;font-size:clamp(15px,1.1vw,26px);color:#cbb99b}.stage-footer input{width:90px;padding:12px;background:#ffffff08;border:1px solid #d9bd8450;border-radius:9px;color:#fff0d0;text-align:center;font-size:clamp(18px,1.3vw,28px);color-scheme:dark}.stage-footer button{min-width:200px;padding:15px 32px;border:1px solid #ffe7ae;border-radius:9px;background:linear-gradient(120deg,#f1d398,#cba663);box-shadow:0 0 30px #e6aa4b18;color:#382319;font-size:clamp(18px,1.4vw,32px);font-weight:600;letter-spacing:4px}.stage-footer button:hover{background:linear-gradient(120deg,#ffe2ab,#dfba76)}.draw-stage .stage-footer p{font-size:clamp(11px,.8vw,18px);letter-spacing:1px;color:#a18d71;margin:14px 0 0}
+.stage-confetti{z-index:3}.stage-confetti i{position:absolute;top:-25px;left:var(--x);width:8px;height:15px;background:#e7c178;opacity:0;animation:stage-confetti 3.5s ease-out var(--delay) both}.stage-confetti i:nth-child(3n){background:#f6e3b6;width:5px;height:10px}.stage-confetti i:nth-child(3n+1){background:#ac7863}
+@keyframes stage-rotate{to{transform:rotate(360deg)}}@keyframes stage-breathe{50%{opacity:.5;box-shadow:0 0 100px #f2b34f22}}@keyframes stage-winner{from{opacity:0;transform:translateY(40px) scale(.88);filter:blur(6px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}@keyframes stage-confetti{0%{opacity:0;transform:translate(0,-3vh) rotate(0)}10%{opacity:1}85%{opacity:.8}100%{opacity:0;transform:translate(var(--drift),105vh) rotate(var(--spin))}}
+@media(min-width:2400px){.stage-results{max-width:2400px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}.stage-results.stage-single{max-width:1200px}.stage-header{padding-top:3vh;padding-bottom:3vh}.stage-brand>span{width:64px;height:64px;font-size:42px}.stage-footer input{width:120px}.stage-footer button{min-width:260px}}
+@media(max-height:760px) and (min-width:701px){.stage-header{padding-top:12px;padding-bottom:12px}.stage-body{padding-top:10px;padding-bottom:10px}.draw-stage .stage-eyebrow{margin-bottom:8px}.stage-footer{padding-top:12px;padding-bottom:12px}.stage-lottery{min-height:140px}.stage-digit{height:22vh;font-size:19vh}.stage-results{margin-top:12px}.stage-single strong{font-size:min(15vh,11vw)}.stage-single span{font-size:min(7vh,4vw)}}
+@media(max-width:700px){.stage-header{padding:16px;gap:8px}.stage-brand{font-size:16px;letter-spacing:2px;gap:8px}.stage-brand>span{width:34px;height:34px;font-size:23px}.stage-brand small{font-size:7px;letter-spacing:1px}.stage-header-actions{gap:6px}.stage-header-actions button{padding:8px 9px;font-size:11px}.stage-body{padding:20px 16px}.draw-stage h2{font-size:30px;letter-spacing:1px}.draw-stage #stage-subtitle{font-size:15px;letter-spacing:1px}.stage-lottery{width:78vw;flex-basis:30vh}.stage-digit{min-width:21vw;font-size:23vw;height:30vw;padding:0 6px;border-radius:12px}.stage-reels{gap:8px}.stage-long-number .stage-digit:not(:empty){font-size:16vw;min-width:65vw}.draw-stage .stage-reel-caption{font-size:11px;letter-spacing:3px}.stage-results{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:8px;gap:12px}.stage-results li{padding:18px 10px}.stage-results strong{font-size:48px}.stage-results span{font-size:23px;letter-spacing:2px}.stage-single strong{font-size:100px}.stage-single span{font-size:36px}.stage-results small{font-size:10px;letter-spacing:1px}.stage-footer{padding:16px 10px}.stage-footer form{gap:8px;flex-wrap:wrap}.stage-footer input{width:65px;padding:10px}.stage-footer button{min-width:135px;padding:12px 18px;font-size:17px;letter-spacing:2px}.stage-footer label,.stage-footer form>span{font-size:13px}.draw-stage .stage-footer p{font-size:10px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.draw-stage *,.draw-stage *:before,.draw-stage *:after{animation:none!important;transition:none!important}.stage-confetti{display:none}.stage-results li{opacity:1;transform:none;filter:none}}
+@media print{.draw-stage{display:none!important}}
+</style></head><body data-guest-path="./"><main class="login-card" id="login-card"><a class="brand" href="./"><span class="brand-icon">囍</span><b>相聚有号</b></a><h1>现场管理后台</h1><p class="muted">登录后查看来宾号码与姓名，<br>导出记录、获取现场取号二维码。</p><form id="login-form"><label for="email">管理邮箱</label><input id="email" type="email" autocomplete="username" required><label for="password">管理密码</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="login-button">登录后台</button></form><p class="error" id="login-error" role="alert" hidden></p><p class="muted"><a href="./">返回来宾取号页</a></p></main><main class="admin-shell" id="dashboard" hidden><header class="admin-header"><div><div class="eyebrow">相聚有号 / ADMINISTRATION</div><h1>来宾取号管理</h1><p class="muted">每一份到来，都有迹可循。</p></div><button class="plain-button" id="logout">退出登录</button></header><p class="error admin-error" id="admin-error" role="alert" hidden></p><p class="reset-notice" id="reset-notice" role="status" hidden></p><div class="admin-grid"><section class="panel"><div class="stats"><div><div class="muted">已领取号码</div><div class="stat-value"><span id="count">0</span><small> 位</small></div></div><div><div class="muted">最新号码</div><div class="stat-value" id="latest">—</div></div></div><h2>来宾登记记录 <span class="pill">每 10 秒自动更新</span></h2><div class="toolbar"><input aria-label="搜索姓名或号码" placeholder="搜索姓名或号码" id="query"><button class="plain-button" id="refresh">刷新</button><button class="plain-button" id="export" disabled>导出 CSV</button><button class="plain-button danger-outline" id="reset">重置名单</button></div><section class="panel draw-panel" aria-labelledby="draw-title"><h2 id="draw-title">随机抽签</h2><p class="muted">从全部当前名单中随机抽取，每轮结果不重复；再次抽签仍从完整名单重新抽取。</p><form id="draw-form" class="draw-controls"><label for="draw-count">抽取人数</label><input id="draw-count" type="number" inputmode="numeric" min="1" step="1" value="1" required><button id="draw-button" class="primary">开始抽签</button><button id="draw-screen" type="button" class="plain-button">大屏模式 ↗</button><button id="draw-export" type="button" class="plain-button" disabled>导出结果</button></form><p id="draw-error" class="draw-error" role="alert" hidden></p><p id="draw-meta" class="muted" aria-live="polite">结果将显示在这里</p><ol id="draw-results" class="draw-results" aria-live="polite"></ol></section><div class="table-wrap"><table><thead><tr><th>号码</th><th>来宾姓名</th><th>取号时间</th></tr></thead><tbody id="records"></tbody></table><div class="empty" id="empty">还没有来宾取号，分享右侧二维码开始登记。</div></div><div class="admin-footer" id="updated"></div></section><aside class="panel qr-panel"><div class="print-only">欢迎相聚 · 扫码取号</div><h2>来宾取号二维码</h2><p>手机扫一扫<br>填写姓名，即可领取专属号码</p><div id="qr"></div><div class="qr-actions"><button class="plain-button" id="print">打印二维码</button><button class="plain-button" id="download-qr">下载二维码</button><button class="plain-button" id="copy-link">复制取号链接</button><a class="muted" href="./" target="_blank" rel="noreferrer">打开来宾页面</a></div><p class="small-note">同一浏览器保留原号码。<br>重名来宾可分别领取号码。</p></aside></div></main><dialog id="reset-dialog" aria-labelledby="reset-title"><form id="reset-form"><h2 id="reset-title">确认清空并重新发号</h2><p>即将清空当前 <strong id="reset-count"></strong> 条登记记录。</p><p>重置会永久清空所有姓名与号码，下一位来宾从 001 开始取号。旧号码及截图将失效，请在新一轮登记开始前操作。</p><label class="backup-check"><input id="backup-saved" type="checkbox">我理解此次操作将永久清空名单</label><label for="reset-phrase">请输入“清空并重置”确认</label><input id="reset-phrase" autocomplete="off" placeholder="清空并重置"><p id="reset-status" role="alert" hidden></p><div class="reset-actions"><button id="reset-cancel" class="plain-button" type="button">取消</button><button id="reset-confirm" class="primary danger" disabled>确认清空，从 001 开始</button></div></form></dialog><dialog id="draw-stage" class="draw-stage" aria-labelledby="stage-title" data-phase="idle" tabindex="-1">
+ <div class="stage-ambient" aria-hidden="true"><div class="stage-orbit stage-orbit-one"></div><div class="stage-orbit stage-orbit-two"></div><div class="stage-orbit stage-orbit-three"></div><div class="stage-beam"></div></div>
+ <div id="stage-confetti" class="stage-confetti" aria-hidden="true"></div>
+ <header class="stage-header"><div class="stage-brand"><span>囍</span><div>相聚有号<small>A MOMENT OF LUCK</small></div></div><div class="stage-header-actions"><button type="button" id="stage-fullscreen">全屏展示</button><button type="button" id="stage-close" aria-label="关闭大屏展示">返回后台 ×</button></div></header>
+ <div class="stage-body"><div class="stage-heading"><p class="stage-eyebrow">THE LUCKY MOMENT</p><h2 id="stage-title">今晚的幸运，属于谁？</h2><p id="stage-subtitle">欢聚此刻 · 好运将至</p></div>
+ <div class="stage-lottery" aria-hidden="true"><div class="stage-halo"></div><div class="stage-reels"><span class="stage-digit">—</span><span class="stage-digit">—</span><span class="stage-digit">—</span></div><p class="stage-reel-caption">让幸运，在这一刻相遇</p></div>
+ <ol id="stage-results" class="stage-results" aria-label="中奖来宾名单"></ol>
+ <p id="stage-status" class="stage-status" role="status" aria-live="polite">准备好，一起见证幸运时刻</p></div>
+ <footer class="stage-footer"><form id="stage-form"><label for="stage-count">本轮抽取</label><input id="stage-count" type="number" min="1" step="1" value="1" required inputmode="numeric"><span>位来宾</span><button id="stage-start" type="submit">开始抽签 <span aria-hidden="true">✦</span></button></form><p>空格键开始 · Esc 退出 · 每轮从完整名单抽取</p></footer>
+</dialog><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
 //
@@ -2370,22 +2404,213 @@ var qrcode = function() {
     setTimeout(() => URL.revokeObjectURL(url), 1e3);
   }
 
+  // site/assets/draw-stage.js
+  function setupDrawStage({ onDraw, getCandidates }) {
+    const $2 = (s) => document.querySelector(s), dialog = $2("#draw-stage"), form = $2("#stage-form"), count = $2("#stage-count"), startButton = $2("#stage-start"), title = $2("#stage-title"), subtitle = $2("#stage-subtitle"), status = $2("#stage-status"), results = $2("#stage-results"), confetti = $2("#stage-confetti"), fullscreenButton = $2("#stage-fullscreen"), digits = [...dialog.querySelectorAll(".stage-digit")];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let rolling = null, started = 0, busy = false, activeSignal = null, wasFullscreen = false;
+    function stop() {
+      clearInterval(rolling);
+      rolling = null;
+    }
+    function setBusy(value) {
+      busy = value;
+      startButton.disabled = value;
+      count.disabled = value;
+      startButton.textContent = value ? "\u6B63\u5728\u62BD\u53D6\u2026" : dialog.dataset.phase === "done" ? "\u518D\u62BD\u4E00\u8F6E" : "\u5F00\u59CB\u62BD\u7B7E";
+    }
+    function resetVisual() {
+      stop();
+      results.replaceChildren();
+      confetti.replaceChildren();
+      dialog.dataset.phase = "idle";
+      title.textContent = "\u4ECA\u665A\u7684\u5E78\u8FD0\uFF0C\u5C5E\u4E8E\u8C01\uFF1F";
+      subtitle.textContent = "\u6B22\u805A\u6B64\u523B \xB7 \u597D\u8FD0\u5C06\u81F3";
+      status.textContent = "\u51C6\u5907\u597D\uFF0C\u4E00\u8D77\u89C1\u8BC1\u5E78\u8FD0\u65F6\u523B";
+      digits.forEach((d) => {
+        d.textContent = "\u2014";
+      });
+      setBusy(false);
+    }
+    function close() {
+      if (dialog.open) dialog.close();
+      document.body.classList.remove("draw-stage-open");
+      if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {
+      });
+    }
+    function fullscreen() {
+      if (!document.documentElement.requestFullscreen) {
+        status.textContent = "\u53EF\u6309\u6D4F\u89C8\u5668 F11 \u952E\u8FDB\u5165\u5168\u5C4F";
+        return;
+      }
+      document.documentElement.requestFullscreen().catch(() => {
+        status.textContent = "\u5DF2\u8FDB\u5165\u5927\u5C4F\u5C55\u793A\uFF0C\u53EF\u6309\u6D4F\u89C8\u5668 F11 \u952E\u9690\u85CF\u5DE5\u5177\u680F";
+      });
+    }
+    function open({ count: n, fullscreen: full = false } = {}) {
+      if (!dialog.open) {
+        count.value = n || 1;
+        dialog.showModal();
+        document.body.classList.add("draw-stage-open");
+        startButton.focus();
+      }
+      if (full) fullscreen();
+    }
+    function roll() {
+      if (reduced.matches) return;
+      const candidates = getCandidates(), row = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+      const value = row ? formatNumber(row.number) : Array.from({ length: 3 }, () => Math.floor(Math.random() * 10)).join("");
+      digits.forEach((d, i) => {
+        d.textContent = value.length > 3 ? i === 1 ? value : "" : value[i];
+      });
+      dialog.classList.toggle("stage-long-number", value.length > 3);
+    }
+    function start(n, signal) {
+      resetVisual();
+      activeSignal = signal;
+      setBusy(true);
+      count.value = n;
+      started = performance.now();
+      dialog.dataset.phase = "spinning";
+      title.textContent = "\u597D\u8FD0\u6B63\u5728\u9760\u8FD1";
+      subtitle.textContent = `\u5373\u5C06\u63ED\u6653 ${n} \u4F4D\u5E78\u8FD0\u6765\u5BBE`;
+      status.textContent = "\u62BD\u7B7E\u8FDB\u884C\u4E2D\u2026";
+      roll();
+      if (!reduced.matches) rolling = setInterval(roll, 85);
+      signal.addEventListener("abort", () => {
+        if (activeSignal === signal) {
+          stop();
+          activeSignal = null;
+        }
+      }, { once: true });
+    }
+    function pause(ms, signal) {
+      return new Promise((resolve) => {
+        if (signal.aborted) {
+          resolve();
+          return;
+        }
+        const finish = () => {
+          clearTimeout(id);
+          signal.removeEventListener("abort", finish);
+          resolve();
+        };
+        const id = setTimeout(finish, ms);
+        signal.addEventListener("abort", finish, { once: true });
+      });
+    }
+    async function reveal(result, signal) {
+      await pause(Math.max(0, (reduced.matches ? 200 : 3600) - (performance.now() - started)), signal);
+      if (signal.aborted) return;
+      stop();
+      dialog.dataset.phase = "reveal";
+      title.textContent = "\u5E78\u8FD0\u6765\u5BBE\uFF0C\u606D\u559C\uFF01";
+      subtitle.textContent = `\u4ECE ${result.candidates_count} \u4F4D\u6765\u5BBE\u4E2D\u62BD\u51FA ${result.winners.length} \u4F4D`;
+      status.textContent = "\u5E78\u8FD0\u540D\u5355\u5DF2\u63ED\u6653";
+      results.classList.toggle("stage-many", result.winners.length > 12);
+      results.classList.toggle("stage-single", result.winners.length === 1);
+      const fragment = document.createDocumentFragment();
+      for (const [i, winner] of result.winners.entries()) {
+        const li = document.createElement("li"), label = document.createElement("small"), number = document.createElement("strong"), name = document.createElement("span");
+        li.style.setProperty("--reveal-delay", `${reduced.matches ? 0 : Math.min(i * 100, 1e3)}ms`);
+        label.textContent = `\u5E78\u8FD0\u6765\u5BBE \xB7 ${String(i + 1).padStart(2, "0")}`;
+        number.textContent = formatNumber(winner.number);
+        name.textContent = winner.name;
+        li.append(label, number, name);
+        fragment.append(li);
+      }
+      results.replaceChildren(fragment);
+      results.scrollTop = 0;
+      if (!reduced.matches) {
+        const pieces = document.createDocumentFragment();
+        for (let i = 0; i < 64; i++) {
+          const piece = document.createElement("i");
+          piece.style.cssText = `--x:${Math.random() * 100}%;--delay:${Math.random() * 0.7}s;--drift:${(Math.random() - 0.5) * 35}vw;--spin:${Math.random() * 1e3 - 500}deg;--hue:${i % 3}`;
+          pieces.append(piece);
+        }
+        confetti.replaceChildren(pieces);
+      }
+      await pause(reduced.matches ? 0 : Math.min((result.winners.length - 1) * 100, 1e3) + 650, signal);
+      if (signal.aborted) return;
+      dialog.dataset.phase = "done";
+      activeSignal = null;
+    }
+    function fail(message) {
+      stop();
+      activeSignal = null;
+      dialog.dataset.phase = "error";
+      title.textContent = "\u7A0D\u7B49\u4E00\u4E0B";
+      subtitle.textContent = message;
+      status.textContent = "\u8BF7\u8C03\u6574\u4EBA\u6570\u6216\u68C0\u67E5\u8FDE\u63A5\u540E\u91CD\u8BD5";
+      setBusy(false);
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!busy) onDraw(count.value);
+    });
+    $2("#stage-close").addEventListener("click", close);
+    fullscreenButton.addEventListener("click", () => {
+      if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {
+      });
+      else fullscreen();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const full = document.fullscreenElement === document.documentElement;
+      fullscreenButton.textContent = full ? "\u9000\u51FA\u5168\u5C4F" : "\u5168\u5C4F\u5C55\u793A";
+      if (wasFullscreen && !full) close();
+      wasFullscreen = full;
+    });
+    dialog.addEventListener("close", () => {
+      document.body.classList.remove("draw-stage-open");
+      if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {
+      });
+    });
+    dialog.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input,button,textarea,select")) return;
+      e.preventDefault();
+      if (!busy) form.requestSubmit();
+    });
+    resetVisual();
+    return { open, start, reveal, fail, setBusy, clear() {
+      activeSignal = null;
+      resetVisual();
+      close();
+    } };
+  }
+
   // site/assets/draw.js
-  function setupDraw({ token: token2, isBlocked }) {
-    const $2 = (s) => document.querySelector(s), form = $2("#draw-form"), button = $2("#draw-button"), error2 = $2("#draw-error"), output = $2("#draw-results"), meta = $2("#draw-meta"), exportButton = $2("#draw-export");
-    let busy = false, winners = [], generation = 0;
+  function setupDraw({ token: token2, isBlocked, getCandidates = () => [] }) {
+    const $2 = (s) => document.querySelector(s), form = $2("#draw-form"), button = $2("#draw-button"), input = $2("#draw-count"), error2 = $2("#draw-error"), output = $2("#draw-results"), meta = $2("#draw-meta"), exportButton = $2("#draw-export");
+    let busy = false, winners = [], controller = null;
     const showError = (message) => {
       error2.textContent = message;
       error2.hidden = !message;
     };
+    const stage = setupDrawStage({ onDraw: (n) => {
+      input.value = n;
+      form.requestSubmit();
+    }, getCandidates });
     function clear() {
-      generation++;
+      controller?.abort();
+      controller = null;
+      busy = false;
+      button.disabled = false;
+      input.disabled = false;
+      button.textContent = "\u5F00\u59CB\u62BD\u7B7E";
       winners = [];
       output.replaceChildren();
       meta.textContent = "\u7ED3\u679C\u5C06\u663E\u793A\u5728\u8FD9\u91CC";
       exportButton.disabled = true;
       showError("");
+      stage.clear();
     }
+    $2("#draw-screen").addEventListener("click", () => {
+      if (isBlocked()) {
+        showError("\u8BF7\u5148\u5B8C\u6210\u6216\u53D6\u6D88\u91CD\u7F6E\u64CD\u4F5C");
+        return;
+      }
+      stage.open({ count: input.value, fullscreen: true });
+    });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (busy) return;
@@ -2393,19 +2618,31 @@ var qrcode = function() {
         showError("\u8BF7\u5148\u5B8C\u6210\u6216\u53D6\u6D88\u91CD\u7F6E\u64CD\u4F5C");
         return;
       }
-      const n = Number($2("#draw-count").value);
+      const n = Number(input.value);
       if (!Number.isSafeInteger(n) || n < 1) {
         showError("\u8BF7\u8F93\u5165\u5927\u4E8E 0 \u7684\u6574\u6570\u4EBA\u6570");
         return;
       }
+      const task = new AbortController();
+      controller = task;
       busy = true;
       button.disabled = true;
+      input.disabled = true;
       button.textContent = "\u6B63\u5728\u62BD\u53D6\u2026";
       showError("");
-      const requestGeneration = generation;
+      winners = [];
+      output.replaceChildren();
+      exportButton.disabled = true;
+      meta.textContent = "\u62BD\u7B7E\u8FDB\u884C\u4E2D\uFF0C\u8BF7\u7A0D\u5019\u2026";
+      stage.open({ count: n });
+      stage.start(n, task.signal);
       try {
-        const result = await drawQueue(n, await token2());
-        if (requestGeneration !== generation) return;
+        const accessToken = await token2();
+        if (task.signal.aborted) return;
+        const result = await drawQueue(n, accessToken);
+        if (task.signal.aborted) return;
+        await stage.reveal(result, task.signal);
+        if (task.signal.aborted) return;
         winners = result.winners;
         const frag = document.createDocumentFragment();
         for (const [i, r] of winners.entries()) {
@@ -2420,11 +2657,20 @@ var qrcode = function() {
         meta.textContent = `\u4ECE ${result.candidates_count} \u4EBA\u4E2D\u62BD\u53D6 ${n} \u4EBA \xB7 ${formatDate(result.drawn_at)}`;
         exportButton.disabled = false;
       } catch (e2) {
-        showError(e2.message);
+        if (!task.signal.aborted) {
+          showError(e2.message);
+          meta.textContent = "\u672C\u6B21\u62BD\u7B7E\u672A\u5B8C\u6210\uFF0C\u8BF7\u91CD\u8BD5";
+          stage.fail(e2.message);
+        }
       } finally {
-        busy = false;
-        button.disabled = false;
-        button.textContent = "\u5F00\u59CB\u62BD\u7B7E";
+        if (controller === task) {
+          controller = null;
+          busy = false;
+          button.disabled = false;
+          input.disabled = false;
+          button.textContent = "\u5F00\u59CB\u62BD\u7B7E";
+          stage.setBusy(false);
+        }
       }
     });
     exportButton.addEventListener("click", () => {
@@ -2644,7 +2890,7 @@ var qrcode = function() {
     notice.hidden = false;
     setTimeout(load, 0);
   } });
-  drawUi = setupDraw({ token, isBlocked: resetBusy });
+  drawUi = setupDraw({ token, isBlocked: resetBusy, getCandidates: () => rows });
   var guestUrl = new URL(document.body.dataset.guestPath || "../", location.href).href;
   var qrSvg = "";
   if (window.qrcode) {

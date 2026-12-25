@@ -18,7 +18,7 @@ $('#login-form').addEventListener('submit',async e=>{e.preventDefault();$('#logi
 $('#logout').addEventListener('click',async()=>{if(resetBusy())return;try{await api.logout(await token());lock()}catch(e){error('#admin-error',e.message)}});
 $('#query').addEventListener('input',render);$('#refresh').addEventListener('click',load);$('#export').addEventListener('click',()=>download(csv(rows.slice().reverse()),'text/csv;charset=utf-8','来宾取号记录.csv'));
 resetBusy=setupReset({token,isBlocked:()=>drawUi.isBusy(),onError:message=>error('#admin-error',message),onReset:async result=>{drawUi.clear();rows=[];$('#query').value='';render();const notice=$('#reset-notice');notice.textContent='已重置 '+result.deleted_count+' 条记录，新一轮号码从 001 开始。';notice.hidden=false;setTimeout(load,0)}});
-drawUi=setupDraw({token,isBlocked:resetBusy});
+drawUi=setupDraw({token,isBlocked:resetBusy,getCandidates:()=>rows});
 const guestUrl=new URL(document.body.dataset.guestPath||'../',location.href).href;let qrSvg='';if(window.qrcode){const qr=window.qrcode(0,'M');qr.addData(guestUrl);qr.make();qrSvg=qr.createSvgTag({cellSize:6,margin:24,scalable:true});$('#qr').innerHTML=qrSvg}
 $('#print').addEventListener('click',()=>window.print());$('#download-qr').addEventListener('click',()=>download(qrSvg,'image/svg+xml','来宾取号二维码.svg'));$('#copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(guestUrl);$('#copy-link').textContent='链接已复制';setTimeout(()=>{$('#copy-link').textContent='复制取号链接'},2000)}catch{error('#admin-error','复制失败，请手动复制来宾页面的网址')}});
 if(!api.configured){error('#login-error','登记服务尚未配置，请联系活动负责人。');$('#login-button').disabled=true}else if(session){enter().catch(e=>{lock();error('#login-error',e.message)})}
