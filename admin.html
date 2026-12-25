@@ -2,7 +2,9 @@
 [hidden]{display:none!important}.qr-panel svg{width:240px;max-width:100%;height:auto}input{font-size:16px}@media print{.qr-panel svg{width:350px}}
 
 .danger-outline{color:#a13c32;border-color:#d8aaa5}.danger{background:#a13c32}.danger:hover{background:#842e27}dialog{width:min(540px,calc(100% - 32px));max-height:90svh;overflow:auto;border:1px solid #dfe3d7;border-radius:12px;padding:28px;color:#293321}dialog::backdrop{background:#17211288}dialog p{font-size:15px;line-height:1.8}dialog label{display:block;font-size:14px;margin:18px 0 12px}.backup-check{display:flex;align-items:center;gap:10px}.backup-check input{width:20px;height:20px;flex-shrink:0}.reset-actions{display:flex;gap:12px;justify-content:flex-end;align-items:center;margin-top:24px}.reset-actions .primary{width:auto;margin:0;padding:13px 18px}.reset-notice{padding:14px 18px;background:#eaf1e1;border:1px solid #d8e2cc;border-radius:8px}#reset-status{color:#a13c32}@media print{dialog,.reset-notice{display:none!important}}
-</style></head><body data-guest-path="./"><main class="login-card" id="login-card"><a class="brand" href="./"><span class="brand-icon">囍</span><b>相聚有号</b></a><h1>现场管理后台</h1><p class="muted">登录后查看来宾号码与姓名，<br>导出记录、获取现场取号二维码。</p><form id="login-form"><label for="email">管理邮箱</label><input id="email" type="email" autocomplete="username" required><label for="password">管理密码</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="login-button">登录后台</button></form><p class="error" id="login-error" role="alert" hidden></p><p class="muted"><a href="./">返回来宾取号页</a></p></main><main class="admin-shell" id="dashboard" hidden><header class="admin-header"><div><div class="eyebrow">相聚有号 / ADMINISTRATION</div><h1>来宾取号管理</h1><p class="muted">每一份到来，都有迹可循。</p></div><button class="plain-button" id="logout">退出登录</button></header><p class="error admin-error" id="admin-error" role="alert" hidden></p><p class="reset-notice" id="reset-notice" role="status" hidden></p><div class="admin-grid"><section class="panel"><div class="stats"><div><div class="muted">已领取号码</div><div class="stat-value"><span id="count">0</span><small> 位</small></div></div><div><div class="muted">最新号码</div><div class="stat-value" id="latest">—</div></div></div><h2>来宾登记记录 <span class="pill">每 10 秒自动更新</span></h2><div class="toolbar"><input aria-label="搜索姓名或号码" placeholder="搜索姓名或号码" id="query"><button class="plain-button" id="refresh">刷新</button><button class="plain-button" id="export" disabled>导出 CSV</button><button class="plain-button danger-outline" id="reset">备份并重置</button></div><div class="table-wrap"><table><thead><tr><th>号码</th><th>来宾姓名</th><th>取号时间</th></tr></thead><tbody id="records"></tbody></table><div class="empty" id="empty">还没有来宾取号，分享右侧二维码开始登记。</div></div><div class="admin-footer" id="updated"></div></section><aside class="panel qr-panel"><div class="print-only">欢迎相聚 · 扫码取号</div><h2>来宾取号二维码</h2><p>手机扫一扫<br>填写姓名，即可领取专属号码</p><div id="qr"></div><div class="qr-actions"><button class="plain-button" id="print">打印二维码</button><button class="plain-button" id="download-qr">下载二维码</button><button class="plain-button" id="copy-link">复制取号链接</button><a class="muted" href="./" target="_blank" rel="noreferrer">打开来宾页面</a></div><p class="small-note">同一浏览器保留原号码。<br>重名来宾可分别领取号码。</p></aside></div></main><dialog id="reset-dialog" aria-labelledby="reset-title"><form id="reset-form"><h2 id="reset-title">确认清空并重新发号</h2><p>已发起 CSV 备份下载，共 <strong id="reset-count"></strong> 条记录。请先检查下载文件。</p><p>重置会永久清空所有姓名与号码，下一位来宾从 001 开始取号。旧号码及截图将失效，请在新一轮登记开始前操作。</p><label class="backup-check"><input id="backup-saved" type="checkbox">我已保存备份，并理解名单将被清空</label><label for="reset-phrase">请输入“清空并重置”确认</label><input id="reset-phrase" autocomplete="off" placeholder="清空并重置"><p id="reset-status" role="alert" hidden></p><div class="reset-actions"><button id="reset-cancel" class="plain-button" type="button">取消</button><button id="reset-confirm" class="primary danger" disabled>确认清空，从 001 开始</button></div></form></dialog><script>//---------------------------------------------------------------------
+
+.draw-panel{margin:24px 0;background:#f8faf5}.draw-panel p{margin:12px 0}.draw-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.draw-controls label{font-size:14px}.draw-controls input{width:90px;padding:12px}.draw-controls .primary{width:auto;margin:0;padding:13px 20px}.draw-error{color:#a13c32;font-size:14px}.draw-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));list-style:none;padding:0;gap:12px}.draw-results li{background:white;border:1px solid #d9e2d0;border-radius:9px;padding:16px;display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}.draw-results strong{color:#526548;font-size:27px}.draw-results span{font-size:16px}@media print{.draw-panel{display:none}}
+</style></head><body data-guest-path="./"><main class="login-card" id="login-card"><a class="brand" href="./"><span class="brand-icon">囍</span><b>相聚有号</b></a><h1>现场管理后台</h1><p class="muted">登录后查看来宾号码与姓名，<br>导出记录、获取现场取号二维码。</p><form id="login-form"><label for="email">管理邮箱</label><input id="email" type="email" autocomplete="username" required><label for="password">管理密码</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="login-button">登录后台</button></form><p class="error" id="login-error" role="alert" hidden></p><p class="muted"><a href="./">返回来宾取号页</a></p></main><main class="admin-shell" id="dashboard" hidden><header class="admin-header"><div><div class="eyebrow">相聚有号 / ADMINISTRATION</div><h1>来宾取号管理</h1><p class="muted">每一份到来，都有迹可循。</p></div><button class="plain-button" id="logout">退出登录</button></header><p class="error admin-error" id="admin-error" role="alert" hidden></p><p class="reset-notice" id="reset-notice" role="status" hidden></p><div class="admin-grid"><section class="panel"><div class="stats"><div><div class="muted">已领取号码</div><div class="stat-value"><span id="count">0</span><small> 位</small></div></div><div><div class="muted">最新号码</div><div class="stat-value" id="latest">—</div></div></div><h2>来宾登记记录 <span class="pill">每 10 秒自动更新</span></h2><div class="toolbar"><input aria-label="搜索姓名或号码" placeholder="搜索姓名或号码" id="query"><button class="plain-button" id="refresh">刷新</button><button class="plain-button" id="export" disabled>导出 CSV</button><button class="plain-button danger-outline" id="reset">重置名单</button></div><section class="panel draw-panel" aria-labelledby="draw-title"><h2 id="draw-title">随机抽签</h2><p class="muted">从全部当前名单中随机抽取，每轮结果不重复；再次抽签仍从完整名单重新抽取。</p><form id="draw-form" class="draw-controls"><label for="draw-count">抽取人数</label><input id="draw-count" type="number" inputmode="numeric" min="1" step="1" value="1" required><button id="draw-button" class="primary">开始抽签</button><button id="draw-export" type="button" class="plain-button" disabled>导出结果</button></form><p id="draw-error" class="draw-error" role="alert" hidden></p><p id="draw-meta" class="muted" aria-live="polite">结果将显示在这里</p><ol id="draw-results" class="draw-results" aria-live="polite"></ol></section><div class="table-wrap"><table><thead><tr><th>号码</th><th>来宾姓名</th><th>取号时间</th></tr></thead><tbody id="records"></tbody></table><div class="empty" id="empty">还没有来宾取号，分享右侧二维码开始登记。</div></div><div class="admin-footer" id="updated"></div></section><aside class="panel qr-panel"><div class="print-only">欢迎相聚 · 扫码取号</div><h2>来宾取号二维码</h2><p>手机扫一扫<br>填写姓名，即可领取专属号码</p><div id="qr"></div><div class="qr-actions"><button class="plain-button" id="print">打印二维码</button><button class="plain-button" id="download-qr">下载二维码</button><button class="plain-button" id="copy-link">复制取号链接</button><a class="muted" href="./" target="_blank" rel="noreferrer">打开来宾页面</a></div><p class="small-note">同一浏览器保留原号码。<br>重名来宾可分别领取号码。</p></aside></div></main><dialog id="reset-dialog" aria-labelledby="reset-title"><form id="reset-form"><h2 id="reset-title">确认清空并重新发号</h2><p>即将清空当前 <strong id="reset-count"></strong> 条登记记录。</p><p>重置会永久清空所有姓名与号码，下一位来宾从 001 开始取号。旧号码及截图将失效，请在新一轮登记开始前操作。</p><label class="backup-check"><input id="backup-saved" type="checkbox">我理解此次操作将永久清空名单</label><label for="reset-phrase">请输入“清空并重置”确认</label><input id="reset-phrase" autocomplete="off" placeholder="清空并重置"><p id="reset-status" role="alert" hidden></p><div class="reset-actions"><button id="reset-cancel" class="plain-button" type="button">取消</button><button id="reset-confirm" class="primary danger" disabled>确认清空，从 001 开始</button></div></form></dialog><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
 //
@@ -2327,13 +2329,14 @@ var qrcode = function() {
       value = null;
     }
     if (!r.ok) {
-      const msg = value?.code === "P0001" ? "\u540D\u5355\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u4E0B\u8F7D\u5907\u4EFD\u540E\u518D\u91CD\u7F6E" : r.status === 429 ? "\u5C1D\u8BD5\u6B21\u6570\u8F83\u591A\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" : r.status === 401 ? "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : r.status === 403 ? "\u6CA1\u6709\u7BA1\u7406\u6743\u9650\uFF0C\u8BF7\u8054\u7CFB\u6D3B\u52A8\u8D1F\u8D23\u4EBA" : r.status === 400 ? "\u63D0\u4EA4\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u59D3\u540D\u6216\u786E\u8BA4\u6587\u5B57" : "\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5";
+      const msg = value?.code === "22023" ? value.message : value?.code === "P0001" ? "\u540D\u5355\u5DF2\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u5173\u95ED\u7A97\u53E3\u540E\u91CD\u65B0\u786E\u8BA4\u91CD\u7F6E" : r.status === 429 ? "\u5C1D\u8BD5\u6B21\u6570\u8F83\u591A\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" : r.status === 401 ? "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u767B\u5F55" : r.status === 403 ? "\u6CA1\u6709\u7BA1\u7406\u6743\u9650\uFF0C\u8BF7\u8054\u7CFB\u6D3B\u52A8\u8D1F\u8D23\u4EBA" : r.status === 400 ? "\u63D0\u4EA4\u672A\u5B8C\u6210\uFF0C\u8BF7\u68C0\u67E5\u59D3\u540D\u6216\u786E\u8BA4\u6587\u5B57" : "\u670D\u52A1\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5";
       throw new ApiError(msg, r.status);
     }
     return value;
   }
   var rpc = (name, data, token2) => request("/rest/v1/rpc/" + name, { method: "POST", data, token: token2 });
   var isAdmin = (token2) => rpc("is_queue_admin", {}, token2);
+  var drawQueue = (count, token2) => rpc("draw_queue", { p_count: count }, token2);
   var resetQueue = (records2, confirmation, token2) => rpc("reset_queue", { p_confirmation: confirmation, p_expected_records: records2 }, token2);
   async function login(email, password) {
     return request("/auth/v1/token?grant_type=password", { method: "POST", data: { email, password } });
@@ -2367,8 +2370,71 @@ var qrcode = function() {
     setTimeout(() => URL.revokeObjectURL(url), 1e3);
   }
 
+  // site/assets/draw.js
+  function setupDraw({ token: token2, isBlocked }) {
+    const $2 = (s) => document.querySelector(s), form = $2("#draw-form"), button = $2("#draw-button"), error2 = $2("#draw-error"), output = $2("#draw-results"), meta = $2("#draw-meta"), exportButton = $2("#draw-export");
+    let busy = false, winners = [], generation = 0;
+    const showError = (message) => {
+      error2.textContent = message;
+      error2.hidden = !message;
+    };
+    function clear() {
+      generation++;
+      winners = [];
+      output.replaceChildren();
+      meta.textContent = "\u7ED3\u679C\u5C06\u663E\u793A\u5728\u8FD9\u91CC";
+      exportButton.disabled = true;
+      showError("");
+    }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      if (isBlocked()) {
+        showError("\u8BF7\u5148\u5B8C\u6210\u6216\u53D6\u6D88\u91CD\u7F6E\u64CD\u4F5C");
+        return;
+      }
+      const n = Number($2("#draw-count").value);
+      if (!Number.isSafeInteger(n) || n < 1) {
+        showError("\u8BF7\u8F93\u5165\u5927\u4E8E 0 \u7684\u6574\u6570\u4EBA\u6570");
+        return;
+      }
+      busy = true;
+      button.disabled = true;
+      button.textContent = "\u6B63\u5728\u62BD\u53D6\u2026";
+      showError("");
+      const requestGeneration = generation;
+      try {
+        const result = await drawQueue(n, await token2());
+        if (requestGeneration !== generation) return;
+        winners = result.winners;
+        const frag = document.createDocumentFragment();
+        for (const [i, r] of winners.entries()) {
+          const li = document.createElement("li"), number = document.createElement("strong"), name = document.createElement("span");
+          number.textContent = formatNumber(r.number);
+          name.textContent = r.name;
+          li.setAttribute("aria-label", `\u7B2C ${i + 1} \u4F4D\uFF0C\u53F7\u7801 ${formatNumber(r.number)}\uFF0C${r.name}`);
+          li.append(number, name);
+          frag.append(li);
+        }
+        output.replaceChildren(frag);
+        meta.textContent = `\u4ECE ${result.candidates_count} \u4EBA\u4E2D\u62BD\u53D6 ${n} \u4EBA \xB7 ${formatDate(result.drawn_at)}`;
+        exportButton.disabled = false;
+      } catch (e2) {
+        showError(e2.message);
+      } finally {
+        busy = false;
+        button.disabled = false;
+        button.textContent = "\u5F00\u59CB\u62BD\u7B7E";
+      }
+    });
+    exportButton.addEventListener("click", () => {
+      if (winners.length) download(csv(winners), "text/csv;charset=utf-8", "\u62BD\u7B7E\u7ED3\u679C.csv");
+    });
+    return { clear, isBusy: () => busy };
+  }
+
   // site/assets/reset.js
-  function setupReset({ token: token2, onReset, onError }) {
+  function setupReset({ token: token2, onReset, onError, isBlocked = () => false }) {
     const dialog = document.querySelector("#reset-dialog"), form = document.querySelector("#reset-form"), button = document.querySelector("#reset"), confirm = document.querySelector("#reset-confirm"), phrase = document.querySelector("#reset-phrase"), saved = document.querySelector("#backup-saved"), status = document.querySelector("#reset-status");
     let snapshot = null, busy = false;
     const show = (message) => {
@@ -2396,11 +2462,14 @@ var qrcode = function() {
     saved.addEventListener("change", enable);
     button.addEventListener("click", async () => {
       if (busy) return;
+      if (isBlocked()) {
+        onError("\u6B63\u5728\u62BD\u7B7E\uFF0C\u8BF7\u7A0D\u540E\u518D\u91CD\u7F6E\u540D\u5355");
+        return;
+      }
       busy = true;
       button.disabled = true;
       try {
         snapshot = await records(await token2());
-        download(csv(snapshot.slice().reverse()), "text/csv;charset=utf-8", `\u91CD\u7F6E\u524D\u540D\u5355\u5907\u4EFD_${(/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-")}.csv`);
         document.querySelector("#reset-count").textContent = snapshot.length;
         phrase.value = "";
         saved.checked = false;
@@ -2448,6 +2517,8 @@ var qrcode = function() {
   var loading = false;
   var refreshing;
   var resetBusy = () => false;
+  var drawUi = { clear: () => {
+  }, isBusy: () => false };
   try {
     session = JSON.parse(sessionStorage.getItem("queue-admin-v2") || "null");
   } catch {
@@ -2475,6 +2546,7 @@ var qrcode = function() {
     return session.access_token;
   }
   function lock() {
+    drawUi.clear();
     clearInterval(timer);
     session = null;
     rows = [];
@@ -2562,7 +2634,8 @@ var qrcode = function() {
   $("#query").addEventListener("input", render);
   $("#refresh").addEventListener("click", load);
   $("#export").addEventListener("click", () => download(csv(rows.slice().reverse()), "text/csv;charset=utf-8", "\u6765\u5BBE\u53D6\u53F7\u8BB0\u5F55.csv"));
-  resetBusy = setupReset({ token, onError: (message) => error("#admin-error", message), onReset: async (result) => {
+  resetBusy = setupReset({ token, isBlocked: () => drawUi.isBusy(), onError: (message) => error("#admin-error", message), onReset: async (result) => {
+    drawUi.clear();
     rows = [];
     $("#query").value = "";
     render();
@@ -2571,6 +2644,7 @@ var qrcode = function() {
     notice.hidden = false;
     setTimeout(load, 0);
   } });
+  drawUi = setupDraw({ token, isBlocked: resetBusy });
   var guestUrl = new URL(document.body.dataset.guestPath || "../", location.href).href;
   var qrSvg = "";
   if (window.qrcode) {

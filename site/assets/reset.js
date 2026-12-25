@@ -1,6 +1,5 @@
 import * as api from './api.js';
-import {csv,download} from './helpers.js';
-export function setupReset({token,onReset,onError}){
+export function setupReset({token,onReset,onError,isBlocked=()=>false}){
  const dialog=document.querySelector('#reset-dialog'),form=document.querySelector('#reset-form'),button=document.querySelector('#reset'),confirm=document.querySelector('#reset-confirm'),phrase=document.querySelector('#reset-phrase'),saved=document.querySelector('#backup-saved'),status=document.querySelector('#reset-status');
  let snapshot=null,busy=false;
  const show=message=>{status.textContent=message;status.hidden=!message};
@@ -11,10 +10,9 @@ export function setupReset({token,onReset,onError}){
  document.querySelector('#reset-cancel').addEventListener('click',()=>{if(!busy)dialog.close()});
  phrase.addEventListener('input',enable);saved.addEventListener('change',enable);
  button.addEventListener('click',async()=>{
-  if(busy)return;busy=true;button.disabled=true;
+  if(busy)return;if(isBlocked()){onError('正在抽签，请稍后再重置名单');return}busy=true;button.disabled=true;
   try{
    snapshot=await api.records(await token());
-   download(csv(snapshot.slice().reverse()),'text/csv;charset=utf-8',`重置前名单备份_${new Date().toISOString().replace(/[:.]/g,'-')}.csv`);
    document.querySelector('#reset-count').textContent=snapshot.length;
    phrase.value='';saved.checked=false;show('');dialog.showModal();
   }catch(e){snapshot=null;onError(e.message)}finally{busy=false;button.disabled=false;enable()}
