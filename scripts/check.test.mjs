@@ -13,10 +13,12 @@ test('Database allocation, recovery and actual PostgreSQL permissions',async()=>
  try{
  await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$; grant usage on schema public,auth to anon,authenticated; grant execute on function auth.uid() to authenticated;`);
  await db.exec(readFileSync(new URL('../database/001_queue.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../database/002_reset.sql',import.meta.url),'utf8'));
  const key='10000000-0000-4000-8000-000000000001',otherKey='20000000-0000-4000-8000-000000000002';
  await db.exec('set role anon');
  await assert.rejects(db.query('select name from public.queue_tickets'),/permission denied/);
  await assert.rejects(db.query('select public.is_queue_admin()'),/permission denied/);
+ await assert.rejects(db.query("select public.reset_queue('清空并重置','[]')"),/permission denied/);
  await assert.rejects(db.query('select * from public.register_guest($1,$2)',[' ',key]),/Invalid name/);
  const first=(await db.query('select * from public.register_guest($1,$2)',['同名来宾',key])).rows[0];
  const retries=await Promise.all(Array.from({length:12},()=>db.query('select * from public.register_guest($1,$2)',['修改姓名',key])));
@@ -34,12 +36,26 @@ test('Database allocation, recovery and actual PostgreSQL permissions',async()=>
  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[outsider]);
  assert.equal((await db.query('select public.is_queue_admin() as allowed')).rows[0].allowed,false);
  assert.equal((await db.query('select number,name from public.queue_tickets')).rows.length,0);
+ await assert.rejects(db.query("select public.reset_queue('清空并重置','[]')"),/Only a queue administrator/);
  await assert.rejects(db.query('select * from queue_private.admins'),/permission denied/);
  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[admin]);
  assert.equal((await db.query('select public.is_queue_admin() as allowed')).rows[0].allowed,true);
  assert.equal((await db.query('select number,name,created_at from public.queue_tickets')).rows.length,2);
  await assert.rejects(db.query('select request_key from public.queue_tickets'),/permission denied/);
  await assert.rejects(db.query("update public.queue_tickets set name='改名'"),/permission denied/);
+ const snapshot=async()=> (await db.query("select coalesce(jsonb_agg(jsonb_build_object('number',number,'name',name,'created_at',created_at)),'[]'::jsonb) as data from public.queue_tickets")).rows[0].data;
+ const before=await snapshot();
+ await assert.rejects(db.query('select public.reset_queue($1,$2)', ['确认',JSON.stringify(before)]),/请先备份/);
+ await db.query('select * from public.register_guest($1,$2)',['备份后新来宾',crypto.randomUUID()]);
+ await assert.rejects(db.query('select public.reset_queue($1,$2)', ['清空并重置',JSON.stringify(before)]),/名单已发生变化/);
+ assert.equal((await snapshot()).length,3);
+ const latest=await snapshot();
+ const reset=(await db.query('select public.reset_queue($1,$2) as result',['清空并重置',JSON.stringify(latest)])).rows[0].result;
+ assert.equal(reset.deleted_count,3);assert.equal(reset.next_number,1);
+ assert.equal((await snapshot()).length,0);
+ assert.equal((await db.query('select * from public.recover_ticket($1)',[key])).rows.length,0);
+ const next=(await db.query('select * from public.register_guest($1,$2)',['新一轮来宾',key])).rows[0];
+ assert.equal(Number(next.number),1);
  }finally{await db.close()}
 });
 
